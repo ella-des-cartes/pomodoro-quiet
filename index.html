@@ -677,5 +677,45 @@ paintSound();
 refreshSetup();
 })();
 </script>
+<script>
+/* Mini fenêtre toujours au premier plan (Chrome et Edge sur ordinateur) */
+(function(){
+  if (!('documentPictureInPicture' in window)) return;
+  var $ = function(id){ return document.getElementById(id); };
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'mini';
+  btn.textContent = 'Mini fenêtre';
+  $('running').appendChild(btn);
+  var pip = null;
+
+  btn.addEventListener('click', async function(){
+    if (pip) { pip.close(); return; }
+    pip = await documentPictureInPicture.requestWindow({width: 240, height: 250});
+    var d = pip.document;
+    document.querySelectorAll('style, link[rel="stylesheet"]').forEach(function(s){
+      d.head.appendChild(s.cloneNode(true));
+    });
+    var css = d.createElement('style');
+    css.textContent = 'body{padding:0;min-height:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}#s{flex:1;min-height:0}#s svg{display:block;width:100%;height:100%}#bas{display:flex;align-items:center;justify-content:space-between;padding:4px 8px}#t{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}';
+    d.head.appendChild(css);
+    d.body.innerHTML = '<div id="s"></div><div id="bas"><span id="t"></span><button type="button" class="mini" id="p"></button></div>';
+
+    var dernier = '';
+    function sync(){
+      if ($('running').hidden) { pip.close(); return; }
+      var dessin = $('scene').innerHTML;
+      if (dessin !== dernier) { dernier = dessin; d.getElementById('s').innerHTML = dessin; }
+      d.getElementById('t').textContent = $('time').textContent;
+      d.getElementById('p').textContent = $('pause').textContent;
+      d.getElementById('p').hidden = $('pause').hidden;
+    }
+    d.getElementById('p').onclick = function(){ $('pause').click(); sync(); };
+    sync();
+    pip.setInterval(sync, 250);
+    pip.addEventListener('pagehide', function(){ pip = null; });
+  });
+})();
+</script>
 </body>
 </html>
