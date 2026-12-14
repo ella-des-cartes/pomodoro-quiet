@@ -114,9 +114,10 @@ h1{font-size:22px;font-weight:800;margin:0}
 var WORK = 25 * 60;
 var SHORT = 5 * 60;
 function cyc(n){ var a = []; for (var i = 0; i < n; i++){ a.push({t:'work', d:WORK}, {t:'water', d:SHORT}); } return a; }
+function sansDerniereEau(a){ a.pop(); return a; }
 function seg(t, min){ return {t:t, d:min * 60}; }
-function bloc3h(){ return cyc(3).concat([seg('tv', 10)], cyc(2), [seg('work', 20)]); }
-function bloc4h(){ return cyc(4).concat([seg('tv', 15)], cyc(3), [seg('work', 15)]); }
+function bloc3h(){ return sansDerniereEau(cyc(3)).concat([seg('tv', 10)], cyc(2), [seg('work', 25)]); }
+function bloc4h(){ return sansDerniereEau(cyc(4)).concat([seg('tv', 15)], cyc(3), [seg('work', 20)]); }
 function dej(){ return [seg('lunch', 60)]; }
 var SCHEDULES = {
   1: function(){ return cyc(2); },
@@ -130,12 +131,12 @@ var SCHEDULES = {
 };
 var CUTS = {
   1:'1h', 2:'2h',
-  3:'1h30 · pause 10 min · 1h20',
-  4:'2h · pause 15 min · 1h45',
-  5:'2h · 15 min · 1h45 · déjeuner 1h · 1h',
-  6:'2h · 15 min · 1h45 · déjeuner 1h · 2h',
-  7:'2h · 15 min · 1h45 · déjeuner 1h · 1h30 · 10 min · 1h20',
-  8:'2h · 15 min · 1h45 · déjeuner 1h · 2h · 15 min · 1h45'
+  3:'1h25 · pause 10 min · 1h25',
+  4:'1h55 · pause 15 min · 1h50',
+  5:'1h55 · 15 min · 1h50 · déjeuner 1h · 1h',
+  6:'1h55 · 15 min · 1h50 · déjeuner 1h · 2h',
+  7:'1h55 · 15 min · 1h50 · déjeuner 1h · 1h25 · 10 min · 1h25',
+  8:'1h55 · 15 min · 1h50 · déjeuner 1h · 1h55 · 15 min · 1h50'
 };
 var NAMES = {work:'Travail', water:'Pause eau', tv:'Pause télé', lunch:'Déjeuner'};
 var NEXT = {work:'reprise du travail', water:'pause eau', tv:'pause télé', lunch:'déjeuner'};
