@@ -60,6 +60,12 @@ h1{font-size:22px;font-weight:800;margin:0}
 .scr{animation:flick 6s ease-in-out infinite}
 .ball{animation:roll 4s ease-in-out infinite}
 .glow{animation:gl 6s ease-in-out infinite}
+.bulle{transform-box:fill-box;transform-origin:0% 20%;animation:bulle 4s ease-in-out infinite}
+.dodo{transform-box:fill-box;transform-origin:50% 100%;animation:dodo 4s ease-in-out infinite}
+.z{opacity:0;animation:z 4.5s ease-in-out infinite}.z2{animation-delay:1.5s}.z3{animation-delay:3s}
+@keyframes bulle{0%,100%{transform:scale(.35)}55%{transform:scale(1.15)}}
+@keyframes dodo{0%,100%{transform:scale(1,1)}55%{transform:scale(1.03,.96)}}
+@keyframes z{0%{opacity:0;transform:translate(0,12px)}25%,65%{opacity:1}100%{opacity:0;transform:translate(16px,-42px)}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
 @keyframes tw{0%,100%{opacity:1}50%{opacity:.3}}
 @keyframes drift{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
@@ -73,7 +79,8 @@ h1{font-size:22px;font-weight:800;margin:0}
 @keyframes roll{0%,100%{transform:translateX(0)}50%{transform:translateX(44px)}}
 @keyframes gl{0%,100%{opacity:.16}50%{opacity:.26}}
 @media (prefers-reduced-motion:reduce){
-.sun,.moon,.star,.drift,.rain,.ln,.cur,.lap,.rip,.chew,.scr,.ball,.glow{animation:none}
+.sun,.moon,.star,.drift,.rain,.ln,.cur,.lap,.rip,.chew,.scr,.ball,.glow,.bulle,.dodo,.z{animation:none}
+.z{opacity:1}
 .ln{transform:none}
 }
 </style>
@@ -86,7 +93,7 @@ h1{font-size:22px;font-weight:800;margin:0}
 <h1>Pomodoro</h1>
 <div><div class="label" id="l-moment">Moment</div><div class="seg" role="radiogroup" aria-labelledby="l-moment" id="g-moment"></div></div>
 <div><div class="label" id="l-weather">Météo</div><div class="seg" role="radiogroup" aria-labelledby="l-weather" id="g-weather"></div></div>
-<div><div class="label" id="l-hours">Durée de travail</div><div class="durs" role="radiogroup" aria-labelledby="l-hours" id="g-hours"></div></div>
+<div><div class="label" id="l-hours">Durée de travail</div><div class="durs" role="radiogroup" aria-labelledby="l-hours" id="g-hours"></div><div class="small" style="margin-top:6px">1h = 50 min de travail + 10 min de pause, en 2 cycles de 25/5.</div></div>
 <div class="card"><div class="small">Découpage</div><div class="cut" id="cut"></div><div class="small">Total : <b id="tot"></b></div></div>
 <label class="check"><input type="checkbox" id="awake"><span><span class="cl">Garder l'écran allumé</span><span class="small" id="awakeNote">Évite la veille pendant la session. Utilise plus de batterie.</span></span></label>
 <div class="row"><span class="small">Écouter les sons :</span><button type="button" class="mini" id="t-start">Début</button><button type="button" class="mini" id="t-end">Fin</button></div>
@@ -138,7 +145,7 @@ var CUTS = {
   7:'1h55 · 15 min · 1h50 · déjeuner 1h · 1h25 · 10 min · 1h25',
   8:'1h55 · 15 min · 1h50 · déjeuner 1h · 1h55 · 15 min · 1h50'
 };
-var NAMES = {work:'Travail', water:'Pause eau', tv:'Pause télé', lunch:'Déjeuner'};
+var NAMES = {work:'Travail', water:'Pause eau', tv:'Pause télé', lunch:'Déjeuner', sleep:'Sieste'};
 var NEXT = {work:'reprise du travail', water:'pause eau', tv:'pause télé', lunch:'déjeuner'};
 var CHIP = {work:['#F0C96A','#6E4328'], water:['#A8D8E0','#2F5F6B'], tv:['#E8B44A','#6E4328'], lunch:['#C98B4F','#3A2312']};
 var OPTS = {
@@ -262,6 +269,18 @@ function rugDay(cx){
   return '<ellipse cx="' + cx + '" cy="278" rx="122" ry="24" fill="#E9C07A"/><ellipse cx="' + cx + '" cy="278" rx="104" ry="18" fill="none" stroke="#D9772B" stroke-width="2"/>';
 }
 
+function weatherName(k){
+  if (k === 'sun') return state.moment === 'soir' ? 'Étoilé' : 'Soleil';
+  return {cloud:'Nuageux', rain:'Pluie'}[k];
+}
+
+function zzz(){
+  return '<g fill="none" stroke="#FFF1C9" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path class="z" d="M235 194h14l-14 16h14" stroke-width="3"/>' +
+    '<path class="z z2" d="M257 158h19l-19 21h19" stroke-width="3.5"/>' +
+    '<path class="z z3" d="M279 118h24l-24 27h24" stroke-width="4"/></g>';
+}
+
 function blob(cx, mode){
   var dx = cx - 130;
   var arcs = '<path d="M127 242q4-5 8 0M147 242q4-5 8 0" stroke="#FFF6E0" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
@@ -269,6 +288,7 @@ function blob(cx, mode){
   if (mode === 'drink') face = arcs;
   else if (mode === 'eat') face = arcs + '<ellipse class="chew" cx="141" cy="251" rx="4" ry="3.5" fill="#FFF6E0"/>';
   else if (mode === 'blank') face = '';
+  else if (mode === 'bubble' || mode === 'zzz') face = '<path d="M122 240q4 5 8 0M147 240q4 5 8 0" stroke="#FFF6E0" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="138" cy="252" rx="3" ry="2.5" fill="#FFF6E0"/>';
   else {
     var sh = mode === 'tv' ? 6 : 0;
     face = '<circle cx="' + (126 + sh) + '" cy="240" r="3" fill="#FFF6E0"/><circle cx="' + (151 + sh) + '" cy="240" r="3" fill="#FFF6E0"/><path d="M' + (134 + sh) + ' 248q4 4 8 0" stroke="#FFF6E0" stroke-width="2" fill="none" stroke-linecap="round"/>';
@@ -280,7 +300,9 @@ function blob(cx, mode){
     '<ellipse cx="96" cy="240" rx="6" ry="11" fill="#C2571F"/><ellipse cx="164" cy="240" rx="6" ry="11" fill="#C2571F"/>' +
     face +
     '<ellipse cx="116" cy="250" rx="5" ry="3" fill="#C46A6A"/><ellipse cx="158" cy="250" rx="5" ry="3" fill="#C46A6A"/>';
+  if (mode === 'bubble') body += '<g class="bulle"><circle cx="163" cy="256" r="20" fill="#CFEAF0" fill-opacity=".8" stroke="#7FB8C4" stroke-width="1.5"/><ellipse cx="155" cy="247" rx="6" ry="3.5" fill="#FFFFFF"/></g>';
   var inner = '<g transform="translate(' + dx + ',0)">' + body + '</g>';
+  if (mode === 'bubble' || mode === 'zzz') return '<g class="dodo">' + inner + '</g>';
   return (mode === 'drink' || mode === 'eat') ? '<g class="lap">' + inner + '</g>' : inner;
 }
 
@@ -337,12 +359,16 @@ function scene(m, wt, ph){
   var bg, fg;
   if (m === 'jour'){
     bg = bgDay(wt);
-    if (ph === 'work') fg = rugDay(190) + laptop(0, 0, false) + blob(130, 'work');
+    if (ph === 'sleep') fg = rugDay(190) + blob(190, 'bubble');
+    else if (ph === 'work') fg = rugDay(190) + laptop(0, 0, false) + blob(130, 'work');
     else if (ph === 'water') fg = rugDay(190) + blob(130, 'drink') + bowl(188, 'water') + straw(188, 130);
     else if (ph === 'tv') fg = rugDay(170) + blob(110, 'tv') + tvDay();
     else fg = rugDay(190) + blob(130, 'eat') + bowl(188, 'food');
   } else {
-    if (ph === 'tv'){
+    if (ph === 'sleep'){
+      bg = bgNight(wt, true, true);
+      fg = basketBack(60, true) + blob(190, 'zzz') + basketFront(60) + zzz();
+    } else if (ph === 'tv'){
       bg = bgNight(wt, false, false);
       fg = basketBack(0, false) + blob(130, 'blank') + basketFront(0) +
         '<rect width="380" height="310" fill="#1E1410" opacity=".76"/>' + tvNight() +
@@ -483,11 +509,12 @@ function refreshSetup(){
   markGroup($('g-moment'), state.moment);
   markGroup($('g-weather'), state.weather);
   markGroup($('g-hours'), state.hours);
+  $('g-weather').firstElementChild.textContent = weatherName('sun');
   var sched = SCHEDULES[state.hours]();
   $('cut').textContent = CUTS[state.hours];
   $('tot').textContent = fmtHM(totalOf(sched)) + (state.hours > 4 ? ' (déjeuner compris)' : '');
   $('awake').checked = state.awake;
-  if (!run) drawScene(state.moment, state.weather, 'work');
+  if (!run) drawScene(state.moment, state.weather, 'sleep');
 }
 
 /* ============================================================
@@ -510,7 +537,7 @@ function startSession(){
     nWork:cum.filter(function(s){ return s.t === 'work'; }).length
   };
   $('setup').hidden = true; $('running').hidden = false;
-  $('recap').textContent = (state.moment === 'jour' ? 'Journée' : 'Soir') + ' · ' + {sun:'Soleil', cloud:'Nuageux', rain:'Pluie'}[state.weather] + ' · ' + state.hours + 'h';
+  $('recap').textContent = (state.moment === 'jour' ? 'Journée' : 'Soir') + ' · ' + weatherName(state.weather) + ' · ' + state.hours + 'h';
   $('pause').textContent = 'Pause'; $('pause').hidden = false;
   $('stop').textContent = 'Arrêter';
   buildBar(); paintSound(); lockOn(); startTicker();
@@ -555,7 +582,7 @@ function tick(first){
     run.idx = idx;
     if (idx >= run.sched.length) run.done = true;
     if (!first && gap < 90000) playFor(prev, idx);
-    drawScene(state.moment, state.weather, run.done ? 'work' : run.sched[idx].t);
+    drawScene(state.moment, state.weather, run.done ? 'sleep' : run.sched[idx].t);
     $('live').textContent = run.done ? 'Session terminée' : NAMES[run.sched[idx].t];
     if (run.done){ finishUi(); }
   }
