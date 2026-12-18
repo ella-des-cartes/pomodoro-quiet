@@ -100,7 +100,7 @@ h1{font-size:22px;font-weight:800;margin:0}
 <section class="stage" aria-label="Scène"><div id="scene"></div></section>
 <section class="panel">
 <div id="setup" class="stack">
-<h1>Pomodoro</h1>
+<h1>Pomochi</h1>
 <section class="bloc" aria-labelledby="h-amb"><h2 id="h-amb">Ambiance</h2>
 <div><div class="label" id="l-moment">Moment</div><div class="seg" role="radiogroup" aria-labelledby="l-moment" id="g-moment"></div></div>
 <div><div class="label" id="l-weather">Météo</div><div class="seg" role="radiogroup" aria-labelledby="l-weather" id="g-weather"></div></div>
@@ -120,6 +120,7 @@ h1{font-size:22px;font-weight:800;margin:0}
 <div class="center"><span class="chip" id="chip">Travail</span><div class="time" id="time">25:00</div><div class="small" id="sub1"></div><div class="small" id="sub2"></div></div>
 <div><div class="bar" id="bar"></div><div class="legend" id="legend"></div><div class="small center" id="elapsed"></div></div>
 <div class="row"><button type="button" class="opt" id="pause">Pause</button><button type="button" class="opt" id="stop">Arrêter</button></div>
+<button type="button" class="opt" id="skipLunch" hidden>J'ai fini de manger !</button>
 </div>
 </section>
 </main>
@@ -634,6 +635,7 @@ function playFor(prev, idx){
 
 function finishUi(){
   $('pause').hidden = true;
+  $('skipLunch').hidden = true;
   $('stop').textContent = 'Nouvelle session';
   lockOff();
 }
@@ -650,6 +652,7 @@ function paint(e){
     return;
   }
   var s = run.sched[run.idx];
+  $('skipLunch').hidden = s.t !== 'lunch';
   chip.textContent = run.paused ? NAMES[s.t] + ' (en pause)' : NAMES[s.t];
   chip.style.background = CHIP[s.t][0]; chip.style.color = CHIP[s.t][1];
   var tstr = fmtClock(s.b - e);
@@ -693,6 +696,15 @@ function togglePause(){
   tick();
 }
 
+function skipLunch(){
+  if (!run || run.done) return;
+  var s = run.sched[run.idx];
+  if (!s || s.t !== 'lunch') return;
+  var e = Math.max(0, elapsedSec(Date.now()));
+  run.pauseTotal -= (s.b - e) * 1000;
+  tick();
+}
+
 function stopSession(){
   if (!run) return;
   if (!run.done && $('stop').dataset.confirm !== '1'){
@@ -733,6 +745,7 @@ $('t-end').addEventListener('click', function(){ chime('finish', true); });
 $('go').addEventListener('click', startSession);
 $('pause').addEventListener('click', togglePause);
 $('stop').addEventListener('click', stopSession);
+$('skipLunch').addEventListener('click', skipLunch);
 $('snd').addEventListener('click', function(){ state.sound = !state.sound; saveState(); paintSound(); });
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible' && run){
